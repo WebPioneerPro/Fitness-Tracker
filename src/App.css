@@ -190,6 +190,76 @@
   margin-top: auto;
 }
 
+/* Reusable Empty State Component Styles */
+.empty-state-card {
+  padding: 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.85rem;
+  background: var(--bg-card);
+  border: 1px dashed rgba(0, 0, 0, 0.12);
+  border-radius: 20px;
+  margin: 0.5rem 0;
+}
+
+.empty-state-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba(179, 160, 255, 0.15);
+  color: var(--periwinkle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.empty-state-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.empty-state-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  max-width: 420px;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.empty-state-btn {
+  margin-top: 0.5rem;
+}
+
+/* Hide Scrollbar Globally for Date Bars & Filter Bars */
+.days-pill-bar,
+.filter-chips-bar,
+.date-picker-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.days-pill-bar::-webkit-scrollbar,
+.filter-chips-bar::-webkit-scrollbar,
+.date-picker-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Utility Flex Wrap */
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.text-coral {
+  color: var(--coral-accent, #ef4444) !important;
+}
+
 @media (max-width: 640px) {
   .app-container {
     padding: 1rem 1rem 6rem 1rem;
@@ -211,9 +281,59 @@
     display: block;
     font-size: 0.68rem;
   }
-  .sets-header-row, .set-row {
-    grid-template-columns: 32px 1fr 65px 65px 42px;
-    gap: 0.25rem;
+  .sets-header-row {
+    display: none;
+  }
+  .set-row {
+    grid-template-columns: 28px 1fr 58px 58px 36px;
+    gap: 0.2rem;
+    padding: 0.4rem 0.3rem;
+  }
+  .col-target {
+    font-size: 0.72rem;
+  }
+  .meter-input {
+    padding: 0.3rem 0.2rem;
+    font-size: 0.8rem;
+  }
+  .check-set-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .meal-card-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+  .meal-thumb-wrapper {
+    width: 100%;
+    height: 140px;
+  }
+  .meal-stats-row {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .stat-pill {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.45rem;
+  }
+  .builder-header,
+  .section-title-row,
+  .day-box-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+  .repeat-toggle-wrapper {
+    width: 100%;
+    display: flex;
+  }
+  .switch-label {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .macros-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -569,39 +689,63 @@
 }
 .rest-tag { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--periwinkle); }
 
-/* Sets Meter Table */
-.sets-meter-container { display: flex; flex-direction: column; gap: 0.5rem; }
-.sets-header-row {
-  display: grid;
-  grid-template-columns: 50px 1fr 100px 100px 60px;
-  gap: 0.5rem;
-  padding: 0.4rem 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.5px;
-  align-items: center;
-}
+/* Sets Meter Table / Card Rows */
+.sets-meter-container { display: flex; flex-direction: column; gap: 0.6rem; }
 .set-row {
-  display: grid;
-  grid-template-columns: 50px 1fr 100px 100px 60px;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
   background: rgba(0, 0, 0, 0.02);
   border: 1px solid var(--border-color);
-  align-items: center;
   transition: all 0.2s;
 }
 .set-row.completed-row {
   background: rgba(52, 211, 153, 0.08);
   border-color: rgba(52, 211, 153, 0.3);
 }
+
+.set-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.col-target-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.col-target-label strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.set-row-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+.set-input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+.input-field-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
 .set-badge {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.06);
   font-size: 0.8rem;
   font-weight: 700;
   display: flex;

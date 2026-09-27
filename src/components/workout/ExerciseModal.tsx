@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Dumbbell, Target, Layers, ListOrdered } from 'lucide-react';
 import type { Exercise } from '../../types/exercise';
 import type { PlanExercise } from '../../types/fitness';
+import { FALLBACK_EXERCISE_IMAGE } from '../../data/exercises';
 
 interface ExerciseModalProps {
   exercise: Exercise | PlanExercise | null;
@@ -59,7 +60,15 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({ exercise, isOpen, 
           {/* GIF / Visual Representation */}
           {gifUrl ? (
             <div className="exercise-media-container">
-              <img src={gifUrl} alt={name} loading="lazy" className="exercise-gif" />
+              <img
+                src={gifUrl}
+                alt={name}
+                loading="lazy"
+                className="exercise-gif"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = FALLBACK_EXERCISE_IMAGE;
+                }}
+              />
             </div>
           ) : (
             <div className="exercise-media-fallback">

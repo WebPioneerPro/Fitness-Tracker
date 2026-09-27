@@ -7,6 +7,7 @@ export interface Exercise {
   gifUrl: string;
   instructions: string[];
   secondaryMuscles: string[];
+  categoryType?: 'main' | 'warmup' | 'cooldown';
 }
 
 export interface ApiQueryParams {

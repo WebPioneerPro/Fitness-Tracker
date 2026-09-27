@@ -35,12 +35,15 @@ export interface FitnessContextType {
   // Weight Logs
   weightLogs: WeightLog[];
   addWeightLog: (weight: number, bodyFatPercentage?: number, date?: string) => void;
+  deleteWeightLog: (logId: string) => void;
 
   // Workout Plans
   workoutPlans: WorkoutPlan[];
   activePlanId: string;
   activePlan: WorkoutPlan | null;
   saveWorkoutPlan: (plan: WorkoutPlan) => void;
+  deleteWorkoutPlan: (planId: string) => void;
+  createNewWorkoutPlan: (name?: string) => WorkoutPlan;
   setActivePlanId: (id: string) => void;
 
   // Workout Logs
@@ -121,6 +124,14 @@ export const FitnessProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
+  const deleteWeightLog = (logId: string) => {
+    setWeightLogs((prev) => {
+      const updated = prev.filter((log) => log.id !== logId && log.date !== logId);
+      saveWeightLogs(updated);
+      return updated;
+    });
+  };
+
   // Workout Plan Handlers
   const saveWorkoutPlan = (planToSave: WorkoutPlan) => {
     setWorkoutPlans((prev) => {
@@ -135,6 +146,37 @@ export const FitnessProvider: React.FC<{ children: React.ReactNode }> = ({ child
       saveWorkoutPlans(updated);
       return updated;
     });
+  };
+
+  const deleteWorkoutPlan = (planId: string) => {
+    setWorkoutPlans((prev) => {
+      const updated = prev.filter((p) => p.id !== planId);
+      saveWorkoutPlans(updated);
+      if (activePlanId === planId) {
+        const nextId = updated.length > 0 ? updated[0].id : '';
+        setActivePlanIdState(nextId);
+        saveActivePlanId(nextId);
+      }
+      return updated;
+    });
+  };
+
+  const createNewWorkoutPlan = (name: string = 'My Custom Workout Plan'): WorkoutPlan => {
+    const newPlan: WorkoutPlan = {
+      id: `plan_${Date.now()}`,
+      name,
+      description: 'Custom plan created by user',
+      repeatWeekly: true,
+      days: [],
+    };
+    setWorkoutPlans((prev) => {
+      const updated = [...prev, newPlan];
+      saveWorkoutPlans(updated);
+      return updated;
+    });
+    setActivePlanIdState(newPlan.id);
+    saveActivePlanId(newPlan.id);
+    return newPlan;
   };
 
   const setActivePlanId = (id: string) => {
@@ -271,10 +313,13 @@ export const FitnessProvider: React.FC<{ children: React.ReactNode }> = ({ child
         updateProfile,
         weightLogs,
         addWeightLog,
+        deleteWeightLog,
         workoutPlans,
         activePlanId,
         activePlan,
         saveWorkoutPlan,
+        deleteWorkoutPlan,
+        createNewWorkoutPlan,
         setActivePlanId,
         workoutLogs,
         logWorkoutSet,

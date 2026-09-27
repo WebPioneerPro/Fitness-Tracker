@@ -7,8 +7,10 @@ import {
   Plus,
   RotateCcw,
   CheckCircle2,
+  Trash2,
 } from 'lucide-react';
 import { useFitness } from '../../context/FitnessContext';
+import { EmptyState } from '../common/EmptyState';
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -28,6 +30,7 @@ export const ProfileView: React.FC = () => {
     updateProfile,
     weightLogs,
     addWeightLog,
+    deleteWeightLog,
     addWaterIntake,
     resetWaterIntake,
     getTodayWaterIntake,
@@ -452,7 +455,11 @@ export const ProfileView: React.FC = () => {
           </h4>
 
           {weightLogs.length === 0 ? (
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No weight logs recorded yet.</p>
+            <EmptyState
+              icon={Scale}
+              title="No Weight Logs Recorded"
+              description="You have no historical weight logs yet. Use the form above to record your current weight."
+            />
           ) : (
             <div className="flex-col" style={{ gap: '0.5rem' }}>
               {[...weightLogs].reverse().map((log, index, arr) => {
@@ -493,7 +500,7 @@ export const ProfileView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex-row items-center" style={{ gap: '1rem' }}>
+                    <div className="flex-row items-center" style={{ gap: '0.75rem' }}>
                       {log.bodyFatPercentage !== undefined && (
                         <div style={{ textAlign: 'right' }}>
                           <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#6d28d9' }}>
@@ -519,6 +526,21 @@ export const ProfileView: React.FC = () => {
                           {(Number(diff) > 0 ? '+' + diff : diff) + ' kg'}
                         </span>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => deleteWeightLog(log.id || log.date)}
+                        title="Delete log entry"
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          cursor: 'pointer',
+                          color: '#94a3b8',
+                          padding: '0.25rem',
+                        }}
+                      >
+                        <Trash2 size={16} strokeWidth={2} />
+                      </button>
                     </div>
                   </div>
                 );

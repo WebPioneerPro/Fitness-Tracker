@@ -6,7 +6,9 @@ import {
   Scale,
   Plus,
   ArrowRight,
-  Trophy,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from 'lucide-react';
 import { useFitness } from '../../context/FitnessContext';
 
@@ -26,15 +28,15 @@ const getDayName = (d: Date): string => {
   return days[d.getDay()];
 };
 
-const generateDatePills = () => {
+const generateDatePills = (baseDate: Date) => {
   const pills = [];
-  const today = new Date();
   for (let offset = -3; offset <= 3; offset++) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offset);
     pills.push({
       day: getDayName(d),
       dateNum: String(d.getDate()),
       dateStr: getFormattedDateStr(d),
+      isToday: getFormattedDateStr(d) === getFormattedDateStr(new Date()),
     });
   }
   return pills;
@@ -52,8 +54,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
   } = useFitness();
 
   const todayStr = getFormattedDateStr(new Date());
-  const datePills = generateDatePills();
+  const [centerDate, setCenterDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(todayStr);
+
+  const datePills = generateDatePills(centerDate);
+
+  const shiftDays = (days: number) => {
+    setCenterDate((prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + days));
+  };
+
+  const resetToToday = () => {
+    const now = new Date();
+    setCenterDate(now);
+    setSelectedDate(getFormattedDateStr(now));
+  };
 
   const currentWorkoutPlan = activePlan || workoutPlans[0];
   const activeMealPlan = dailyMealPlans[selectedDate] || dailyMealPlans[todayStr] || Object.values(dailyMealPlans)[0];
@@ -64,97 +78,101 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
 
   return (
     <div className="dashboard-container">
-      {/* 1. Horizontal Date Bar */}
-      <section className="flex-row" style={{ gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
-        {datePills.map((item) => {
-          const isSelected = selectedDate === item.dateStr;
-          return (
-            <button
-              key={item.dateStr}
-              type="button"
-              className={isSelected ? 'pill-item active' : 'pill-item'}
-              onClick={() => setSelectedDate(item.dateStr)}
-              style={{ border: 'none', cursor: 'pointer' }}
-            >
-              <span style={{ fontSize: '0.75rem', opacity: isSelected ? 0.9 : 0.7 }}>{item.day}</span>
-              <span style={{ fontSize: '1.1rem', fontWeight: 800 }}>{item.dateNum}</span>
-            </button>
-          );
-        })}
-      </section>
-
-      {/* 2. Daily Challenge Card */}
-      <section
-        className="flex-row items-center justify-between"
-        style={{
-          background: '#b3a0ff',
-          borderRadius: '24px',
-          padding: '1.5rem',
-          color: '#0d101b',
-          boxShadow: '0 8px 24px rgba(179, 160, 255, 0.3)',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        <div style={{ zIndex: 1, maxWidth: '65%' }}>
-          <div className="flex-row items-center" style={{ gap: '0.4rem', marginBottom: '0.35rem' }}>
-            <Trophy size={20} strokeWidth={2} color="#0d101b" />
-            <span style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Daily Challenge
-            </span>
-          </div>
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 0.5rem 0', color: '#0d101b', lineHeight: 1.2 }}>
-            Complete 45 min HIIT & Drink 3L Water
-          </h2>
-          <p style={{ fontSize: '0.82rem', fontWeight: 600, margin: '0 0 1rem 0', opacity: 0.9 }}>
-            Joined by 1,240 fitness trackers today
-          </p>
-
-          <div className="flex-row items-center">
-            {['#ff9e2c', '#a0c6ff', '#34d399', '#f43f5e'].map((bg, idx) => (
-              <div
-                key={idx}
-                className="flex-row items-center justify-center"
+      {/* 1. Horizontal Date Bar with Week Navigation */}
+      <section className="flex-column" style={{ gap: '0.5rem' }}>
+        <div className="flex-row items-center justify-between" style={{ padding: '0 0.25rem' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+            {centerDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+          </span>
+          <div className="flex-row items-center" style={{ gap: '0.4rem' }}>
+            {getFormattedDateStr(centerDate) !== todayStr && (
+              <button
+                type="button"
+                onClick={resetToToday}
+                className="flex-row items-center"
                 style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  background: bg,
-                  border: '2px solid #b3a0ff',
-                  marginLeft: idx === 0 ? 0 : '-8px',
-                  fontSize: '0.65rem',
-                  fontWeight: 800,
-                  color: '#0d101b',
+                  padding: '0.25rem 0.6rem',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  borderRadius: '12px',
+                  background: 'rgba(179, 160, 255, 0.15)',
+                  color: 'var(--text-primary)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  gap: '0.25rem',
                 }}
               >
-                {String.fromCharCode(65 + idx)}
-              </div>
-            ))}
-            <span style={{ marginLeft: '0.5rem', fontSize: '0.75rem', fontWeight: 700 }}>+1.2k</span>
+                <Calendar size={13} /> Today
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => shiftDays(-7)}
+              title="Previous Week"
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '50%',
+                background: 'var(--bg-card)',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <ChevronLeft size={16} color="var(--text-primary)" />
+            </button>
+            <button
+              type="button"
+              onClick={() => shiftDays(7)}
+              title="Next Week"
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '50%',
+                background: 'var(--bg-card)',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <ChevronRight size={16} color="var(--text-primary)" />
+            </button>
           </div>
         </div>
 
-        <button
-          type="button"
-          className="flex-row items-center"
-          onClick={() => onNavigateTab('workouts')}
-          style={{
-            zIndex: 1,
-            padding: '0.75rem 1.25rem',
-            borderRadius: '20px',
-            background: '#0d101b',
-            color: '#ffffff',
-            border: 'none',
-            fontWeight: 700,
-            fontSize: '0.85rem',
-            cursor: 'pointer',
-            gap: '0.4rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-          }}
-        >
-          <span>Accept</span>
-          <ArrowRight size={20} strokeWidth={2} />
-        </button>
+        <div className="flex-row" style={{ gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+          {datePills.map((item) => {
+            const isSelected = selectedDate === item.dateStr;
+            return (
+              <button
+                key={item.dateStr}
+                type="button"
+                className={isSelected ? 'pill-item active' : 'pill-item'}
+                onClick={() => setSelectedDate(item.dateStr)}
+                style={{ border: 'none', cursor: 'pointer', position: 'relative' }}
+              >
+                <span style={{ fontSize: '0.75rem', opacity: isSelected ? 0.9 : 0.7 }}>{item.day}</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: 800 }}>{item.dateNum}</span>
+                {item.isToday && !isSelected && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: '4px',
+                      width: '4px',
+                      height: '4px',
+                      borderRadius: '50%',
+                      background: '#ff9e2c',
+                    }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* 3. Your Plan Cards */}
@@ -177,15 +195,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase' }}>Workout Routine</span>
               </div>
               <span style={{ background: 'rgba(13, 16, 27, 0.08)', padding: '0.2rem 0.6rem', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700, color: '#0d101b' }}>
-                Active Plan
+                {currentWorkoutPlan ? 'Active Plan' : 'No Plan'}
               </span>
             </div>
 
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.4rem 0', color: '#0d101b' }}>
-              {currentWorkoutPlan ? currentWorkoutPlan.name : 'Hypertrophy Upper Body'}
+              {currentWorkoutPlan ? currentWorkoutPlan.name : 'No Active Workout Plan'}
             </h3>
             <p style={{ fontSize: '0.82rem', fontWeight: 600, margin: 0, opacity: 0.85, color: '#334155' }}>
-              {currentWorkoutPlan ? (currentWorkoutPlan.days.length + ' Days Split • ' + currentWorkoutPlan.description) : '4 Days split • Chest, Back & Arms focus'}
+              {currentWorkoutPlan
+                ? `${currentWorkoutPlan.days.length} Days Split • ${currentWorkoutPlan.description}`
+                : 'Create a custom workout plan to start tracking your sets and progress.'}
             </p>
           </div>
 
@@ -206,7 +226,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
               gap: '0.4rem',
             }}
           >
-            <span>Start Workout Session</span>
+            <span>{currentWorkoutPlan ? 'Start Workout Session' : '+ Create Workout Plan'}</span>
             <ArrowRight size={20} strokeWidth={2} />
           </button>
         </div>
