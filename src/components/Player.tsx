@@ -106,9 +106,13 @@ export function Player({ workout: live, resume, onFinish, onExit }: Props) {
     (i: number) => {
       const s = steps[i];
       const sec = s ? stepSeconds(s) : null;
+      // Refresh `now` together with `endsAt`; a stale `now` made the first second read one too high
+      // (e.g. 0:46 on a 45 s rest) and then flip straight down.
+      const t = Date.now();
+      setNow(t);
       setIdx(i);
       setPausedLeft(null);
-      setEndsAt(sec != null ? Date.now() + sec * 1000 : null);
+      setEndsAt(sec != null ? t + sec * 1000 : null);
       lastTick.current = null;
     },
     [steps],
@@ -131,11 +135,19 @@ export function Player({ workout: live, resume, onFinish, onExit }: Props) {
     };
   }, []);
 
+  // Clock: wake exactly when the next displayed second changes (countdown or elapsed time),
+  // so every second is shown for a full second instead of jittering with a fixed poll.
   useEffect(() => {
     if (finished) return;
-    const t = setInterval(() => setNow(Date.now()), 200);
-    return () => clearInterval(t);
-  }, [finished]);
+    const untilElapsedTick = 1000 - ((now - startedAt) % 1000);
+    let delay = untilElapsedTick;
+    if (endsAt != null && pausedLeft == null) {
+      const untilCountdownTick = (endsAt - now) % 1000 || 1000;
+      delay = Math.min(delay, untilCountdownTick);
+    }
+    const t = setTimeout(() => setNow(Date.now()), Math.max(16, delay + 5));
+    return () => clearTimeout(t);
+  }, [now, endsAt, pausedLeft, startedAt, finished]);
 
   const left = pausedLeft ?? (endsAt != null ? Math.max(0, endsAt - now) : null);
   const leftSec = left != null ? Math.ceil(left / 1000) : null;
@@ -166,7 +178,9 @@ export function Player({ workout: live, resume, onFinish, onExit }: Props) {
   const paused = pausedLeft != null;
   const togglePause = () => {
     if (paused) {
-      setEndsAt(Date.now() + pausedLeft);
+      const t = Date.now();
+      setNow(t);
+      setEndsAt(t + pausedLeft);
       setPausedLeft(null);
     } else if (endsAt != null) {
       setPausedLeft(Math.max(0, endsAt - Date.now()));
@@ -292,7 +306,8 @@ export function Player({ workout: live, resume, onFinish, onExit }: Props) {
       <div className="player-center">
         {total != null ? (
           <button className="board-btn" onClick={togglePause} aria-label={paused ? 'Resume' : 'Pause'}>
-            <FlipBoard text={fmtClock(leftSec ?? 0)} label={`${leftSec} seconds left`} />
+            {/* Never show 0:00: the step advances at zero, and a one-frame 0:00 restarted the flip mid-way. */}
+            <FlipBoard text={fmtClock(Math.max(1, leftSec ?? 0))} label={`${Math.max(1, leftSec ?? 0)} seconds left`} />
             {paused && <span className="paused-flag">PAUSED</span>}
           </button>
         ) : (

@@ -1,6 +1,6 @@
 # FitTrack
 
-A small offline-first PWA for planning and running workouts.
+A small web app for planning and running workouts.
 
 - Create workouts made of exercises.
 - Each exercise is either **Reps** (tap ✓ when the set is done) or **Timer** (counts down on its own).
@@ -23,4 +23,4 @@ npm run build
 npm run preview
 ```
 
-App icons are generated from `public/icon.svg` with `npm run icons`.
+`public/sw.js` only exists to remove the service worker older versions installed.
