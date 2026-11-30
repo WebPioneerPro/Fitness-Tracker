@@ -1,32 +1,26 @@
-# React + TypeScript + Vite
+# FitTrack
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small offline-first PWA for planning and running workouts.
 
-Currently, two official plugins are available:
+- Create workouts made of exercises.
+- Each exercise is either **Reps** (tap ✓ when the set is done) or **Timer** (counts down on its own).
+- Set sets, reps or work seconds, and rest per exercise.
+- **Start** runs the workout: get-ready countdown, work, rest, next — with beeps, vibration and screen kept awake.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Everything is stored in `localStorage`. No accounts, no network calls.
 
-## React Compiler
+## Develop
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Build
+
+```sh
+npm run build
+npm run preview
+```
+
+App icons are generated from `public/icon.svg` with `npm run icons`.
